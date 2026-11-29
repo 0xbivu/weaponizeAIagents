@@ -1,0 +1,23 @@
+[package]
+name = "agent-guide"
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.89"
+description = "A local Docker workspace for model-guided authorized security assessments"
+license = "MIT"
+repository = "https://github.com/0xbivu/weaponizeAIagents"
+
+[dependencies]
+axum = "0.8"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "signal", "process", "io-util"] }
+rmcp = { version = "3.12", default-features = false, features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest", "reqwest"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+strip = true

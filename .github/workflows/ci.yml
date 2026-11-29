@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Validate Compose
+        run: docker compose config --quiet
+      - name: Check Rust in Docker
+        run: docker build --target checks -t weaponizeaiagents:checks .
+      - name: Build runtime image
+        run: docker build -t weaponizeaiagents:test .
+      - name: Install browser test dependencies
+        run: npm ci --prefix tests
+      - name: Install Chromium
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+      - name: Check browser workflow in Docker
+        env:
+          AGENT_GUIDE_IMAGE: weaponizeaiagents:test
+        run: npm test --prefix tests

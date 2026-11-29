@@ -1,0 +1,14 @@
+/target/
+/data/
+/.env*
+!/.env.example
+*.log
+node_modules/
+/tests/artifacts/
+/workspace-backup/
+/exports/
+/reports/
+*.pem
+*.key
+*.p12
+.DS_Store

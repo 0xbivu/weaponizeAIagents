@@ -1,0 +1,1 @@
+{"name":"agent-guide-browser-checks","private":true,"scripts":{"test":"node ui.cjs"},"devDependencies":{"playwright":"1.65.1"}}

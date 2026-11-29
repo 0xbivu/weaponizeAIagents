@@ -1,0 +1,15 @@
+target
+data
+.git
+.env*
+*.log
+tests
+node_modules
+.github
+docs
+workspace-backup
+exports
+reports
+*.pem
+*.key
+*.p12

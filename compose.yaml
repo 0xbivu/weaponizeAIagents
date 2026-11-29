@@ -1,0 +1,36 @@
+services:
+  agent-guide:
+    image: weaponizeaiagents:local
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - evidence:/app/data
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: [CMD, node, -e, "require('node:http').get('http://localhost:8765/',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
+    profiles: [local-model]
+    volumes:
+      - models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  evidence:
+  models:
