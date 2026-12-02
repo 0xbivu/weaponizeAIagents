@@ -29,7 +29,7 @@ async function freePort(){const server=net.createServer();const port=await liste
     }
     requests++;if(slow&&req.url==='/'){blocked=true;await delay(5000);}res.writeHead(200,{'Content-Type':'text/html','Allow':'GET, HEAD, OPTIONS','Set-Cookie':'secret=never-store-cookie-value; Secure; HttpOnly; SameSite=Lax'});res.end();
   });
-  const targetPort=await listen(fixture),appPort=await freePort(),url=`http://localhost:${appPort}`;
+  const targetPort=await listen(fixture),appPort=await freePort(),url=`http://127.0.0.1:${appPort}`;
   const containerName=`agent-guide-ui-${process.pid}`;
   const app=spawn('docker',['run','--rm','--name',containerName,'--user',`${process.getuid()}:${process.getgid()}`,'--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--tmpfs','/tmp:rw,nosuid,nodev,mode=1777','--add-host','host.docker.internal:host-gateway','-p',`127.0.0.1:${appPort}:${appPort}`,'-e',`AGENT_GUIDE_BIND=0.0.0.0:${appPort}`,'-v',`${data}:/app/data`,'-v',`${path.join(__dirname,'fixtures')}:/fixtures:ro`,process.env.AGENT_GUIDE_IMAGE||'weaponizeaiagents:local'],{stdio:['ignore','pipe','pipe']});let logs='';app.stdout.on('data',c=>logs+=c);app.stderr.on('data',c=>logs+=c);
   let browser;

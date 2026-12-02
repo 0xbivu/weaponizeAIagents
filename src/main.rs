@@ -202,7 +202,7 @@ async fn guard(State(app): State<App>, request: Request, next: Next) -> Response
     if !valid_hosts.iter().any(|h| h == host) || !same_origin || cross_site {
         return (
             StatusCode::FORBIDDEN,
-            "Use this application from its localhost address",
+            format!("Open Agent Guide at http://127.0.0.1:{}/", app.port),
         )
             .into_response();
     }
@@ -1073,10 +1073,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     app.change(|_| Ok(()))?;
     let listener = tokio::net::TcpListener::bind(bind).await?;
-    println!(
-        "Agent Guide: http://localhost:{} — local operator workspace",
-        bind.port()
-    );
+    println!("Agent Guide: http://127.0.0.1:{}/", bind.port());
     axum::serve(listener, router(app))
         .with_graceful_shutdown(shutdown_signal())
         .await?;

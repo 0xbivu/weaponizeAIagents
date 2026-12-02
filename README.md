@@ -14,7 +14,7 @@ cd weaponizeAIagents
 docker compose up --build -d
 ```
 
-Open [http://localhost:8765](http://localhost:8765). Docker builds and runs the app.
+Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). Docker builds and runs the app.
 
 Run `docker compose down` to stop the app and keep your saved engagements.
 
