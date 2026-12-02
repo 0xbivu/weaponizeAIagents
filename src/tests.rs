@@ -185,6 +185,34 @@ async fn local_guard_blocks_rebinding_cross_origin_and_missing_tokens() {
         .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers()["cache-control"], "no-store");
+
+    for (host, path, destination, expected) in [
+        ("localhost:8765", "/", "document", StatusCode::OK),
+        ("127.0.0.1:8765", "/", "document", StatusCode::OK),
+        ("localhost:8765", "/", "iframe", StatusCode::FORBIDDEN),
+        (
+            "localhost:8765",
+            "/api/session",
+            "document",
+            StatusCode::FORBIDDEN,
+        ),
+        ("evil.example:8765", "/", "document", StatusCode::FORBIDDEN),
+    ] {
+        let response = router(app.clone())
+            .oneshot(
+                Request::builder()
+                    .uri(path)
+                    .header("host", host)
+                    .header("sec-fetch-site", "cross-site")
+                    .header("sec-fetch-mode", "navigate")
+                    .header("sec-fetch-dest", destination)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), expected, "{host} {path} {destination}");
+    }
     fs::remove_dir_all(app.path.parent().unwrap()).unwrap();
 }
 

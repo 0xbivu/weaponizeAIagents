@@ -7,7 +7,7 @@ mod testing;
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Path, Request, State},
-    http::{HeaderValue, StatusCode},
+    http::{HeaderValue, Method, StatusCode},
     middleware::{self, Next},
     response::{Html, IntoResponse, Response},
     routing::{get, post},
@@ -199,7 +199,18 @@ async fn guard(State(app): State<App>, request: Request, next: Next) -> Response
         .headers()
         .get("sec-fetch-site")
         .is_some_and(|site| site != "same-origin" && site != "none");
-    if !valid_hosts.iter().any(|h| h == host) || !same_origin || cross_site {
+    let home_navigation = request.method() == Method::GET
+        && request.uri().path() == "/"
+        && !request.headers().contains_key("origin")
+        && request
+            .headers()
+            .get("sec-fetch-mode")
+            .is_some_and(|mode| mode == "navigate")
+        && request
+            .headers()
+            .get("sec-fetch-dest")
+            .is_some_and(|dest| dest == "document");
+    if !valid_hosts.iter().any(|h| h == host) || !same_origin || (cross_site && !home_navigation) {
         return (
             StatusCode::FORBIDDEN,
             format!("Open Agent Guide at http://127.0.0.1:{}/", app.port),
