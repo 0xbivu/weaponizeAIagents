@@ -20,10 +20,20 @@ Run `docker compose down` to stop the app and keep your saved engagements.
 
 ## What you can do
 
-- Browse 97 OWASP WSTG 4.2 scenarios in **Testing guide**. Each scenario shows what to test, what to look for, and what evidence to record.
-- Use **Guide agent through this test** to open a draft in Agent chat using the selected scenario.
 - Organize work by engagement, with editable targets, subdomains, exclusions, and notes.
-- Run baseline DNS, TCP, and HTTP checks. Record results and export a Markdown report or evidence JSON.
+- Run baseline DNS, TCP, and HTTP checks.
+- Keep evidence notes and export a Markdown report or evidence JSON.
+
+## Built-in testing guide
+
+Open an engagement and select **Testing guide**. Search or filter 97 OWASP WSTG 4.2 scenarios across 12 categories. Each scenario explains what to test, what to look for, and what evidence to record.
+
+- **Guide agent through this test** opens a chat draft based on the selected scenario.
+- **Record result** opens an evidence note with the scenario’s WSTG ID.
+- **Plan next tests with agent** opens a chat draft for reviewing test coverage and deciding what to test next.
+- **Download agent guide** saves the instructions and catalog as Markdown.
+
+The app includes the same catalog in model requests so the model can refer to it during planning and evidence review.
 
 ## Connect a model
 
@@ -41,6 +51,27 @@ docker compose exec ollama ollama pull MODEL_ID
 ```
 
 Select **Ollama** in Agent Guide and choose **Load models**. To connect to a model server already running on your host, use `host.docker.internal` in its URL.
+
+## Development checks
+
+Run the Rust formatting check, tests, and Clippy in Docker:
+
+```bash
+docker build --target checks -t weaponizeaiagents:checks .
+```
+
+The browser suite runs against a temporary container with synthetic fixtures. See [CONTRIBUTING.md](CONTRIBUTING.md) for its setup and commands.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [`src/`](src/) | Rust backend for engagements, model connections, and evidence |
+| [`src/wstg.json`](src/wstg.json) | Built-in WSTG scenario catalog |
+| [`static/`](static/) | Browser interface |
+| [`tests/`](tests/) | Browser tests and fixtures |
+| [`compose.yaml`](compose.yaml) | Local Docker services |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | GitHub Actions checks |
 
 ## License
 
